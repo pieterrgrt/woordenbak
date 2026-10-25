@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Woordenbak">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#E9EDF1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141A21" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+<title>Woordenbak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --papier: #E9EDF1;
+  --vlak: #F7F9FB;
+  --inkt: #18212C;
+  --grijs: #5E6B7A;
+  --lijn: #CBD3DC;
+  --groen: #24604F;
+  --groen-inkt: #FFFFFF;
+  --fout: #9A2C22;
+  --serif: "Literata", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papier: #141A21;
+    --vlak: #1C242D;
+    --inkt: #E3E8EE;
+    --grijs: #93A0AE;
+    --lijn: #2E3A46;
+    --groen: #5FAF95;
+    --groen-inkt: #0E1A15;
+    --fout: #E8897F;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papier); color: var(--inkt);
+  font: 16px/1.45 var(--sans);
+  padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px);
+}
+main { max-width: 560px; margin: 0 auto; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--groen); outline-offset: 2px; }
+
+/* invoer */
+.invoer { padding-top: 12px; position: sticky; top: 0; background: var(--papier); z-index: 2; padding-bottom: 12px; }
+.veld {
+  display: flex; gap: 8px; align-items: stretch;
+}
+#woord {
+  flex: 1; min-width: 0;
+  font-family: var(--serif); font-size: 19px; line-height: 1.2;
+  padding: 9px 12px; border: 1.5px solid var(--lijn); border-radius: 10px;
+  background: var(--vlak);
+}
+#woord::placeholder { color: var(--grijs); opacity: .7; }
+.knop {
+  border: 0; border-radius: 10px; padding: 0 14px; font-weight: 600; font-size: 15px;
+  background: var(--groen); color: var(--groen-inkt);
+}
+.knop[disabled] { opacity: .5; }
+.knop.stil { background: transparent; color: var(--groen); border: 1.5px solid var(--lijn); }
+.talen { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; scrollbar-width: none; }
+.talen::-webkit-scrollbar { display: none; }
+.talen button {
+  flex: none; border: 1.5px solid var(--lijn); background: transparent;
+  border-radius: 999px; padding: 4px 11px; font-size: 13px; color: var(--grijs);
+}
+.talen button[aria-pressed="true"] { background: var(--inkt); border-color: var(--inkt); color: var(--papier); }
+details.ctx { margin-top: 8px; font-size: 14px; color: var(--grijs); }
+details.ctx summary { cursor: pointer; }
+#context {
+  width: 100%; margin-top: 6px; padding: 8px 10px; min-height: 60px; resize: vertical;
+  border: 1.5px solid var(--lijn); border-radius: 8px; background: var(--vlak); font-size: 15px;
+}
+
+/* lemma: het opzoekresultaat als woordenboekartikel */
+.lemma {
+  margin-top: 4px; padding: 14px 14px 12px; background: var(--vlak);
+  border-radius: 12px; border: 1.5px solid var(--lijn);
+}
+.lemma[hidden] { display: none; }
+.kop { font-family: var(--serif); font-weight: 600; font-size: 23px; line-height: 1.15; margin: 0; }
+.kop small { font-family: var(--sans); font-weight: 400; font-size: 13px; color: var(--grijs); margin-left: 6px; vertical-align: middle; }
+.gram { font-family: var(--serif); font-style: italic; color: var(--grijs); font-size: 15px; margin: 2px 0 8px; }
+.bet { font-size: 17px; margin: 0 0 10px; outline: none; border-radius: 4px; }
+.bet:focus { background: color-mix(in srgb, var(--groen) 10%, transparent); }
+.vb { font-family: var(--serif); font-style: italic; font-size: 15px; margin: 0; }
+.vbv { color: var(--grijs); font-size: 14px; margin: 2px 0 0; }
+.extra { font-size: 13px; color: var(--grijs); margin: 10px 0 0; }
+.lemma .acties { display: flex; gap: 8px; margin-top: 12px; }
+.lemma .acties .knop { padding: 8px 14px; }
+.hint { font-size: 13px; color: var(--grijs); margin-top: 8px; }
+
+/* lijst */
+h2 { font-family: var(--serif); font-weight: 600; font-size: 20px; margin: 28px 0 4px; }
+.status { font-size: 14px; color: var(--grijs); margin: 0 0 10px; }
+ul.lijst { list-style: none; margin: 0; padding: 0; }
+.lijst li {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline;
+  padding: 11px 0; border-bottom: 1px solid var(--lijn);
+}
+.lijst .w { font-family: var(--serif); font-size: 18px; }
+.lijst .t { font-size: 12px; color: var(--grijs); margin-left: 6px; }
+.lijst .v { grid-column: 1; color: var(--grijs); font-size: 15px; }
+.lijst .f { grid-column: 1 / -1; color: var(--fout); font-size: 13px; }
+.lijst .weg { grid-row: 1 / span 2; grid-column: 2; background: none; border: 0; color: var(--grijs); font-size: 14px; padding: 6px; }
+.leeg { color: var(--grijs); padding: 12px 0; }
+.voet { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 12px; }
+.voet .knop { padding: 10px 16px; }
+
+/* toegangscode */
+.slot { padding-top: 60px; }
+.slot input { width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid var(--lijn); background: var(--vlak); margin: 10px 0; }
+.melding { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 16px); max-width: 528px; margin: 0 auto;
+  background: var(--inkt); color: var(--papier); padding: 12px 16px; border-radius: 10px; font-size: 15px;
+  transform: translateY(150%); transition: transform .25s ease; }
+.melding.aan { transform: none; }
+@media (prefers-reduced-motion: reduce) { .melding { transition: none; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="melding" id="melding" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const opslag = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+
+// toegangscode uit ?t= overnemen en uit de adresbalk halen
+const url = new URL(location.href);
+if (url.searchParams.get("t")) { opslag.set("wb-token", url.searchParams.get("t")); url.searchParams.delete("t"); history.replaceState(null, "", url); }
+let token = opslag.get("wb-token") || "";
+
+const staat = { talen: [], taal: opslag.get("wb-taal") || "", kaart: null, woorden: [], run: null, bezig: false };
+
+async function api(pad, opties = {}) {
+  const r = await fetch(pad, { ...opties, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...(opties.headers || {}) } });
+  if (r.status === 401) { token = ""; slot(); throw new Error("Toegangscode klopt niet"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || "Er ging iets mis (" + r.status + ")");
+  return data;
+}
+
+let timer;
+function meld(tekst) {
+  const m = $("#melding"); m.textContent = tekst; m.classList.add("aan");
+  clearTimeout(timer); timer = setTimeout(() => m.classList.remove("aan"), 2600);
+}
+
+function slot() {
+  $("#app").innerHTML = `
+    <section class="slot">
+      <h2>Toegangscode</h2>
+      <p class="status">Plak de code uit je .env-bestand (WOORDENBAK_TOKEN). Dit hoeft maar één keer op dit apparaat.</p>
+      <input id="code" type="password" autocomplete="off" aria-label="Toegangscode">
+      <button class="knop" id="ok" style="padding:11px 18px">Ontgrendelen</button>
+    </section>`;
+  $("#ok").onclick = () => { token = $("#code").value.trim(); opslag.set("wb-token", token); start(); };
+  $("#code").focus();
+}
+
+function scherm() {
+  $("#app").innerHTML = `
+    <section class="invoer">
+      <form class="veld" id="form" autocomplete="off">
+        <input id="woord" placeholder="Nieuw woord…" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Woord">
+        <button class="knop" id="zoek" type="submit">Opzoeken</button>
+      </form>
+      <div class="talen" role="group" aria-label="Taal">
+        <button type="button" data-taal="">Automatisch</button>
+        ${staat.talen.map(t => `<button type="button" data-taal="${esc(t.code)}">${esc(t.naam)}</button>`).join("")}
+      </div>
+      <details class="ctx"><summary>Zin waarin je het tegenkwam</summary>
+        <textarea id="context" placeholder="Optioneel: helpt bij de juiste betekenis en het voorbeeld"></textarea>
+      </details>
+      <p class="hint">Typ je een Nederlands woord met een taal gekozen, dan krijg je de vertaling in die taal.</p>
+    </section>
+    <article class="lemma" id="lemma" hidden></article>
+    <h2>Deze week</h2>
+    <p class="status" id="status"></p>
+    <ul class="lijst" id="lijst"></ul>
+    <div class="voet">
+      <button class="knop stil" id="snel" type="button">Bewaren zonder opzoeken</button>
+      <button class="knop" id="nu" type="button">Nu naar Anki</button>
+    </div>`;
+  zetTaalknoppen();
+  $(".talen").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    staat.taal = b.dataset.taal; opslag.set("wb-taal", staat.taal); zetTaalknoppen();
+  };
+  $("#form").onsubmit = e => { e.preventDefault(); staat.kaart ? bewaar() : zoekOp(); };
+  $("#woord").oninput = () => { if (staat.kaart) { staat.kaart = null; toonLemma(); } };
+  $("#snel").onclick = bewaarSnel;
+  $("#nu").onclick = verwerkNu;
+  $("#woord").focus();
+  toonLijst();
+}
+
+function zetTaalknoppen() {
+  document.querySelectorAll(".talen button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.taal === staat.taal)));
+}
+
+async function zoekOp() {
+  const invoer = $("#woord").value.trim(); if (!invoer || staat.bezig) return;
+  staat.bezig = true; $("#zoek").disabled = true; $("#zoek").textContent = "Zoeken…";
+  try {
+    staat.kaart = await api("/api/opzoeken", { method: "POST", body: JSON.stringify({ invoer, taal: staat.taal || null, context: $("#context").value.trim() || null }) });
+    toonLemma();
+  } catch (e) { meld(e.message); }
+  finally { staat.bezig = false; $("#zoek").disabled = false; $("#zoek").textContent = staat.kaart ? "Bewaren" : "Opzoeken"; }
+}
+
+function toonLemma() {
+  const el = $("#lemma"), k = staat.kaart;
+  $("#zoek").textContent = k ? "Bewaren" : "Opzoeken";
+  if (!k) { el.hidden = true; el.innerHTML = ""; return; }
+  const taal = staat.talen.find(t => t.code === k.taal);
+  el.hidden = false;
+  el.innerHTML = `
+    <h3 class="kop">${esc(k.woord)}<small>${esc(k.woordsoort)}${taal ? " · " + esc(taal.naam) : ""}</small></h3>
+    ${k.grammatica ? `<p class="gram">${esc(k.grammatica)}</p>` : `<p class="gram"></p>`}
+    <p class="bet" contenteditable="true" spellcheck="false" id="vert" aria-label="Vertaling, aanpasbaar">${esc(k.vertaling)}</p>
+    ${k.voorbeeld ? `<p class="vb">${esc(k.voorbeeld)}</p><p class="vbv">${esc(k.voorbeeld_vertaling)}</p>` : ""}
+    ${k.brug ? `<p class="extra">↔ ${esc(k.brug)}</p>` : ""}
+    ${k.notitie ? `<p class="extra">${esc(k.notitie)}</p>` : ""}
+    <div class="acties">
+      <button class="knop" id="bewaar" type="button">Bewaren</button>
+      <button class="knop stil" id="annuleer" type="button">Niet bewaren</button>
+    </div>`;
+  $("#bewaar").onclick = bewaar;
+  $("#annuleer").onclick = () => { staat.kaart = null; toonLemma(); $("#woord").select(); };
+}
+
+async function bewaar() {
+  const k = { ...staat.kaart, vertaling: $("#vert")?.textContent.trim() || staat.kaart.vertaling };
+  try {
+    await api("/api/woorden", { method: "POST", body: JSON.stringify({ invoer: $("#woord").value.trim(), taal: k.taal, context: $("#context").value.trim() || null, kaart: k }) });
+    meld(`${k.woord} bewaard`);
+    reset();
+  } catch (e) { meld(e.message); }
+}
+
+async function bewaarSnel() {
+  const invoer = $("#woord").value.trim(); if (!invoer) { meld("Typ eerst een woord"); $("#woord").focus(); return; }
+  try {
+    await api("/api/woorden", { method: "POST", body: JSON.stringify({ invoer, taal: staat.taal || null, context: $("#context").value.trim() || null }) });
+    meld(`${invoer} bewaard, wordt bij het verwerken opgezocht`);
+    reset();
+  } catch (e) { meld(e.message); }
+}
+
+function reset() {
+  staat.kaart = null; toonLemma();
+  $("#woord").value = ""; $("#context").value = ""; $(".ctx").open = false; $("#woord").focus();
+  laad();
+}
+
+async function verwerkNu() {
+  if (!staat.woorden.length) { meld("Je lijst is leeg"); return; }
+  $("#nu").disabled = true; $("#nu").textContent = "Bezig…";
+  try {
+    await api("/api/verwerken", { method: "POST" });
+    const vorige = staat.run?.id;
+    for (let i = 0; i < 60; i++) {
+      await new Promise(r => setTimeout(r, 2000));
+      await laad();
+      if (staat.run && staat.run.id !== vorige) break;
+    }
+    meld(staat.run?.melding || "Klaar");
+  } catch (e) { meld(e.message); }
+  finally { $("#nu").disabled = false; $("#nu").textContent = "Nu naar Anki"; }
+}
+
+function datum(iso) {
+  return new Date(iso).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function toonLijst() {
+  const ul = $("#lijst"); if (!ul) return;
+  const n = staat.woorden.length;
+  $("#status").textContent =
+    (n ? `${n} ${n === 1 ? "woord wacht" : "woorden wachten"} op zondagavond.` : "") +
+    (staat.run ? ` Laatst verwerkt ${datum(staat.run.einde)}: ${staat.run.melding}` : "");
+  if (!n) { ul.innerHTML = `<li class="leeg">Nog niets deze week. Het eerstvolgende woord dat je niet kent, hoort hier.</li>`; return; }
+  ul.innerHTML = staat.woorden.map(w => {
+    const k = w.kaart, taal = staat.talen.find(t => t.code === (k?.taal || w.taal));
+    return `<li>
+      <span><span class="w">${esc(k?.woord || w.invoer)}</span><span class="t">${esc(taal?.naam || "")}</span></span>
+      <span class="v">${k ? esc(k.vertaling) : "wordt nog opgezocht"}</span>
+      ${w.fout ? `<span class="f">${esc(w.fout)}</span>` : ""}
+      <button class="weg" data-id="${w.id}" aria-label="${esc(k?.woord || w.invoer)} verwijderen">Verwijderen</button>
+    </li>`;
+  }).join("");
+  ul.querySelectorAll(".weg").forEach(b => b.onclick = async () => {
+    try { await api("/api/woorden/" + b.dataset.id, { method: "DELETE" }); laad(); } catch (e) { meld(e.message); }
+  });
+}
+
+async function laad() {
+  const d = await api("/api/woorden");
+  staat.woorden = d.woorden; staat.run = d.laatste_run; toonLijst();
+}
+
+async function start() {
+  if (!token) return slot();
+  try {
+    staat.talen = (await api("/api/config")).talen;
+    scherm(); await laad();
+  } catch (e) { if (token) meld(e.message); }
+}
+start();
+</script>
+</body>
+</html>

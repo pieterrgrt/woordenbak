@@ -1,0 +1,9 @@
+[Unit]
+Description=Woordenbak: woordenlijst naar Anki
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/woordenbak
+ExecStart=/usr/bin/docker compose exec -T woordenbak python -m app.anki_job

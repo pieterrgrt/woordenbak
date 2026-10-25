@@ -1,0 +1,9 @@
+[Unit]
+Description=Woordenbak elke zondag 20:00 (Berlijn)
+
+[Timer]
+OnCalendar=Sun *-*-* 20:00:00 Europe/Berlin
+Persistent=true
+
+[Install]
+WantedBy=timers.target

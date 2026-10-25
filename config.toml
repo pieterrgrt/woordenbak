@@ -1,0 +1,42 @@
+# Woordenbak — configuratie
+#
+# Per taal: in welk Anki-deck de kaarten komen en of er ook een
+# omgekeerde kaart (Nederlands → doeltaal) bij komt.
+# Klopt een decknaam niet, dan blijft het woord in je lijst staan met
+# een foutmelding; `docker compose run --rm woordenbak python -m app.anki_job --decks`
+# toont de exacte namen van je decks.
+
+moedertaal = "nl"          # taal waarin vertaald wordt
+model = "claude-haiku-5-5" # model voor opzoeken
+notitietype = "Woordenbak" # Anki-notitietype dat wordt aangemaakt
+
+[talen.de]
+naam = "Duits"
+deck = "language::Deutsch"
+omgekeerd = true      # productiekaart erbij (Duits in output-modus)
+
+[talen.fr]
+naam = "Frans"
+deck = "language::français"
+omgekeerd = false     # alleen herkenning (onderhoud C1)
+
+[talen.it]
+naam = "Italiaans"
+deck = "language::italiano"
+omgekeerd = true      # actieve productie
+
+[talen.es]
+naam = "Spaans"
+deck = "language::español"
+omgekeerd = false
+
+[talen.en]
+naam = "Engels"
+deck = "language::English"
+omgekeerd = false
+
+# Pools staat (nog) uit: haal de # weg en maak het deck eerst aan in Anki.
+# [talen.pl]
+# naam = "Pools"
+# deck = "language::polski"
+# omgekeerd = false
